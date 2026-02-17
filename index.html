@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>March Madness Mispricing Model 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0f;--bg2:#0d1117;--green:#00ff87;--gdim:rgba(0,255,135,0.12);--gb:rgba(0,255,135,0.15);--red:#ff4444;--rb:rgba(255,68,68,0.15);--yel:#ffaa00;--ydim:rgba(255,170,0,0.12);--txt:#e0e0e0;--dim:#888;--vdim:#555;--xdim:#333;--bdr:rgba(255,255,255,0.06);--bdrl:rgba(255,255,255,0.1);--mono:'JetBrains Mono','Fira Code','SF Mono',monospace;--disp:'Outfit',system-ui,sans-serif}
+body{font-family:var(--mono);background:linear-gradient(145deg,var(--bg),var(--bg2),#0a0f1a);color:var(--txt);min-height:100vh}
+input,select,button{font-family:var(--mono)}
+::selection{background:var(--green);color:#000}
+.hdr{background:linear-gradient(90deg,rgba(0,255,135,0.08),rgba(0,100,255,0.06));border-bottom:1px solid var(--gb);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-i{width:34px;height:34px;border-radius:7px;background:linear-gradient(135deg,var(--green),#0066ff);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#000}
+.logo-t{font-family:var(--disp);font-weight:800;font-size:16px;color:#fff;letter-spacing:-0.5px}
+.logo-s{font-size:9px;color:var(--green);letter-spacing:2px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:5px;border:1px solid var(--bdrl);background:transparent;color:var(--dim);font-size:10px;font-weight:500;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:.2s}
+.tab:hover{border-color:rgba(255,255,255,0.2);color:#ccc}
+.tab.on{border-color:var(--green);background:var(--gdim);color:var(--green)}
+.mbar{padding:10px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.mbtn{padding:3px 10px;border-radius:4px;border:0;background:rgba(255,255,255,0.04);color:var(--dim);font-size:10px;cursor:pointer;transition:.15s}
+.mbtn.on{background:var(--green);color:#000;font-weight:700}
+.ct{padding:16px 20px}
+.stit{font-family:var(--disp);font-weight:700;font-size:18px;color:#fff}
+.ssub{font-size:10px;color:var(--vdim);margin:2px 0 16px}
+.fbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.fbar input,.fbar select{padding:6px 12px;border-radius:5px;border:1px solid var(--bdrl);background:rgba(255,255,255,0.03);color:var(--txt);font-size:11px;outline:0}
+.fbar input:focus{border-color:var(--green)}
+.fbar select{background:var(--bg2)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{padding:7px 5px;text-align:center;font-size:8px;letter-spacing:1.5px;font-weight:500;color:var(--vdim);border-bottom:2px solid rgba(0,255,135,0.2);user-select:none;white-space:nowrap}
+th.l{text-align:left}th.s{cursor:pointer}th.a{color:var(--green)}
+td{padding:6px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.025)}
+td.l{text-align:left}
+tr:hover td{background:rgba(0,255,135,0.03)}
+.oi{width:68px;padding:2px 5px;border-radius:3px;border:1px solid var(--bdrl);background:rgba(255,255,255,0.04);color:#fff;font-family:var(--mono);font-size:10px;text-align:center;outline:0}
+.oi:focus{border-color:var(--green);background:rgba(0,255,135,0.06)}
+.oi::placeholder{color:var(--xdim)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.cd{border-radius:7px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.cd-g{background:rgba(0,255,135,0.04);border:1px solid var(--gb)}
+.cd-r{background:rgba(255,68,68,0.04);border:1px solid var(--rb)}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px}
+@media(max-width:640px){.mg{grid-template-columns:1fr}}
+.mc{border-radius:5px;padding:9px 12px;margin-bottom:5px}
+.wg{margin-bottom:16px}
+.wh{display:flex;justify-content:space-between;align-items:baseline}
+input[type=range]{width:100%;accent-color:var(--green);margin-top:4px}
+.sb{margin-top:16px;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--bdr);border-radius:7px}
+.rb{margin-top:10px;padding:6px 18px;border-radius:5px;border:1px solid var(--bdrl);background:transparent;color:var(--dim);font-size:10px;cursor:pointer}
+.rb:hover{border-color:var(--green);color:var(--green)}
+.ft{padding:14px 20px;margin-top:20px;border-top:1px solid var(--bdr);font-size:8px;color:#444;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+var TS="February 16, 2026 \u2014 2:00 PM ET";
+var CS={"Big Ten":.96,"Big 12":.95,"Atlantic Coast":.93,"Southeastern":.93,"Big East":.88,"West Coast":.82,"Mountain West":.80,"Atlantic 10":.78,"Missouri Valley":.74,"American":.73,"CAA":.72,"Mid-American":.70,"Sun Belt":.68,"Ivy":.66,"Southland":.62,"Metro Atlantic Athletic":.60};
+var CSH={"Big Ten":"B1G","Big 12":"B12","Atlantic Coast":"ACC","Southeastern":"SEC","Big East":"BE","West Coast":"WCC","Mountain West":"MWC","Atlantic 10":"A10","Missouri Valley":"MVC","American":"AAC","CAA":"CAA","Mid-American":"MAC","Sun Belt":"SBC","Ivy":"IVY","Southland":"SLC","Metro Atlantic Athletic":"MAAC"};
+
+var T=[
+{n:"Michigan",a:"MICH",w:24,l:1,wp:.96,c:"Big Ten",cr:"14-1"},
+{n:"Nebraska",a:"NEB",w:22,l:3,wp:.88,c:"Big Ten",cr:"11-3"},
+{n:"Purdue",a:"PUR",w:21,l:4,wp:.84,c:"Big Ten",cr:"11-3"},
+{n:"Illinois",a:"ILL",w:21,l:5,wp:.808,c:"Big Ten",cr:"12-3"},
+{n:"Michigan St",a:"MSU",w:20,l:5,wp:.8,c:"Big Ten",cr:"10-4"},
+{n:"Wisconsin",a:"WIS",w:18,l:7,wp:.72,c:"Big Ten",cr:"10-4"},
+{n:"Iowa",a:"IOWA",w:18,l:7,wp:.72,c:"Big Ten",cr:"8-6"},
+{n:"USC",a:"USC",w:18,l:7,wp:.72,c:"Big Ten",cr:"7-7"},
+{n:"UCLA",a:"UCLA",w:17,l:8,wp:.68,c:"Big Ten",cr:"9-5"},
+{n:"Indiana",a:"IND",w:17,l:9,wp:.654,c:"Big Ten",cr:"8-7"},
+{n:"Ohio State",a:"OSU",w:16,l:9,wp:.64,c:"Big Ten",cr:"8-6"},
+{n:"Arizona",a:"ARIZ",w:23,l:2,wp:.92,c:"Big 12",cr:"10-2"},
+{n:"Houston",a:"HOU",w:23,l:2,wp:.92,c:"Big 12",cr:"11-1"},
+{n:"Iowa State",a:"ISU",w:22,l:3,wp:.88,c:"Big 12",cr:"9-3"},
+{n:"Texas Tech",a:"TTU",w:19,l:6,wp:.76,c:"Big 12",cr:"9-3"},
+{n:"Kansas",a:"KU",w:19,l:6,wp:.76,c:"Big 12",cr:"9-3"},
+{n:"BYU",a:"BYU",w:19,l:6,wp:.76,c:"Big 12",cr:"7-5"},
+{n:"UCF",a:"UCF",w:17,l:7,wp:.708,c:"Big 12",cr:"6-6"},
+{n:"West Virginia",a:"WVU",w:16,l:9,wp:.64,c:"Big 12",cr:"7-5"},
+{n:"TCU",a:"TCU",w:16,l:9,wp:.64,c:"Big 12",cr:"6-6"},
+{n:"Oklahoma St",a:"OKST",w:16,l:9,wp:.64,c:"Big 12",cr:"4-8"},
+{n:"Duke",a:"DUKE",w:23,l:2,wp:.92,c:"Atlantic Coast",cr:"12-1"},
+{n:"Virginia",a:"UVA",w:22,l:3,wp:.88,c:"Atlantic Coast",cr:"10-2"},
+{n:"Miami FL",a:"MIA",w:20,l:5,wp:.8,c:"Atlantic Coast",cr:"9-3"},
+{n:"North Carolina",a:"UNC",w:20,l:5,wp:.8,c:"Atlantic Coast",cr:"8-4"},
+{n:"Clemson",a:"CLEM",w:20,l:6,wp:.769,c:"Atlantic Coast",cr:"10-3"},
+{n:"Louisville",a:"LOU",w:19,l:6,wp:.76,c:"Atlantic Coast",cr:"8-4"},
+{n:"NC State",a:"NCST",w:18,l:8,wp:.692,c:"Atlantic Coast",cr:"9-4"},
+{n:"Cal",a:"CAL",w:18,l:8,wp:.692,c:"Atlantic Coast",cr:"6-7"},
+{n:"SMU",a:"SMU",w:17,l:8,wp:.68,c:"Atlantic Coast",cr:"6-6"},
+{n:"Virginia Tech",a:"VT",w:17,l:9,wp:.654,c:"Atlantic Coast",cr:"6-7"},
+{n:"Vanderbilt",a:"VAN",w:21,l:4,wp:.84,c:"Southeastern",cr:"8-4"},
+{n:"Florida",a:"FLA",w:19,l:6,wp:.76,c:"Southeastern",cr:"10-2"},
+{n:"Arkansas",a:"ARK",w:19,l:6,wp:.76,c:"Southeastern",cr:"9-3"},
+{n:"Tennessee",a:"TENN",w:18,l:7,wp:.72,c:"Southeastern",cr:"8-4"},
+{n:"Alabama",a:"ALA",w:18,l:7,wp:.72,c:"Southeastern",cr:"8-4"},
+{n:"Kentucky",a:"UK",w:17,l:8,wp:.68,c:"Southeastern",cr:"8-4"},
+{n:"Missouri",a:"MIZZ",w:17,l:8,wp:.68,c:"Southeastern",cr:"7-5"},
+{n:"Texas A&M",a:"TXAM",w:17,l:8,wp:.68,c:"Southeastern",cr:"7-5"},
+{n:"Georgia",a:"UGA",w:17,l:8,wp:.68,c:"Southeastern",cr:"5-7"},
+{n:"Texas",a:"TEX",w:16,l:9,wp:.64,c:"Southeastern",cr:"7-5"},
+{n:"UConn",a:"CONN",w:24,l:2,wp:.923,c:"Big East",cr:"14-1"},
+{n:"St. John's",a:"SJU",w:20,l:5,wp:.8,c:"Big East",cr:"13-1"},
+{n:"Villanova",a:"VILL",w:20,l:5,wp:.8,c:"Big East",cr:"11-3"},
+{n:"Seton Hall",a:"HALL",w:18,l:8,wp:.692,c:"Big East",cr:"8-7"},
+{n:"Gonzaga",a:"GONZ",w:25,l:2,wp:.926,c:"West Coast",cr:"13-1"},
+{n:"Saint Mary's",a:"SMC",w:23,l:4,wp:.852,c:"West Coast",cr:"12-2"},
+{n:"Santa Clara",a:"SCU",w:22,l:6,wp:.786,c:"West Coast",cr:"13-2"},
+{n:"Saint Louis",a:"SLU",w:24,l:1,wp:.96,c:"Atlantic 10",cr:"12-0"},
+{n:"George Mason",a:"GMU",w:21,l:5,wp:.808,c:"Atlantic 10",cr:"9-4"},
+{n:"VCU",a:"VCU",w:20,l:6,wp:.769,c:"Atlantic 10",cr:"11-2"},
+{n:"Utah State",a:"USU",w:22,l:3,wp:.88,c:"Mountain West",cr:"12-2"},
+{n:"New Mexico",a:"UNM",w:19,l:6,wp:.76,c:"Mountain West",cr:"10-4"},
+{n:"San Diego St",a:"SDSU",w:18,l:6,wp:.75,c:"Mountain West",cr:"12-2"},
+{n:"Belmont",a:"BEL",w:24,l:4,wp:.857,c:"Missouri Valley",cr:"14-3"},
+{n:"Miami OH",a:"MOH",w:25,l:0,wp:1.0,c:"Mid-American",cr:"12-0"},
+{n:"UNC Wilmington",a:"UNCW",w:22,l:4,wp:.846,c:"CAA",cr:"11-2"},
+{n:"Yale",a:"YALE",w:20,l:4,wp:.833,c:"Ivy",cr:"8-2"},
+{n:"SF Austin",a:"SFA",w:23,l:3,wp:.885,c:"Southland",cr:"16-1"},
+{n:"McNeese",a:"MCNS",w:21,l:5,wp:.808,c:"Southland",cr:"14-3"},
+{n:"Merrimack",a:"MRMK",w:18,l:9,wp:.667,c:"Metro Atlantic Athletic",cr:"14-2"},
+{n:"Tulsa",a:"TLSA",w:20,l:6,wp:.769,c:"American",cr:"8-5"},
+{n:"South Florida",a:"USF",w:18,l:8,wp:.692,c:"American",cr:"10-3"},
+{n:"South Alabama",a:"USA",w:19,l:7,wp:.731,c:"Sun Belt",cr:"9-4"},
+{n:"Akron",a:"AKR",w:20,l:5,wp:.8,c:"Mid-American",cr:"11-1"}
+];
+
+var DO={
+ARIZ:{natl:"+375",f4:"-110",s16:"-500"},MICH:{natl:"+475",f4:"-110",s16:"-450"},
+DUKE:{natl:"+700",f4:"+130",s16:"-350"},HOU:{natl:"+950",f4:"+185",s16:"-300"},
+CONN:{natl:"+1700",f4:"+380",s16:"-150"},ILL:{natl:"+1200",f4:"+310",s16:"-200"},
+FLA:{natl:"+1600",f4:"+290",s16:"-175"},ISU:{natl:"+1800",f4:"+400",s16:"-150"},
+PUR:{natl:"+1400",f4:"+500",s16:"-175"},NEB:{natl:"+2500",f4:"+750",s16:"+100"},
+KU:{natl:"+2000",f4:"+290",s16:"-150"},GONZ:{natl:"+3000",f4:"+950",s16:"+125"},
+SJU:{natl:"+2500",f4:"+900",s16:"+100"},UNC:{natl:"+2500",f4:"+950",s16:"+100"},
+ARK:{natl:"+3000",f4:"+950",s16:"+125"},TTU:{natl:"+2500",f4:"+700",s16:"+100"},
+TENN:{natl:"+2500",f4:"+750",s16:"+100"},ALA:{natl:"+3000",f4:"+800",s16:"+125"},
+LOU:{natl:"+1400",f4:"+600",s16:"-125"},VAN:{natl:"+4500",f4:"+1200",s16:"+250"},
+MSU:{natl:"+3000",f4:"+950",s16:"+125"},UK:{natl:"+3500",f4:"+1000",s16:"+175"},
+UVA:{natl:"+3000",f4:"+900",s16:"+100"},MIA:{natl:"+4000",f4:"+1100",s16:"+200"},
+CLEM:{natl:"+4000",f4:"+1200",s16:"+225"},BYU:{natl:"+4000",f4:"+1200",s16:"+200"},
+VILL:{natl:"+5000",f4:"+1500",s16:"+300"},NCST:{natl:"+5000",f4:"+1400",s16:"+275"},
+SMC:{natl:"+8000",f4:"+2500",s16:"+500"},SLU:{natl:"+10000",f4:"+3500",s16:"+700"},
+MOH:{natl:"+17500",f4:"+5000",s16:"+1200"},USU:{natl:"+8000",f4:"+2500",s16:"+500"},
+SDSU:{natl:"+10000",f4:"+3000",s16:"+600"},BEL:{natl:"+15000",f4:"+4500",s16:"+1000"},
+HALL:{natl:"+6000",f4:"+1800",s16:"+400"},WIS:{natl:"+5000",f4:"+1500",s16:"+300"},
+CAL:{natl:"+6000",f4:"+1800",s16:"+400"},IOWA:{natl:"+5000",f4:"+1500",s16:"+300"},
+UCLA:{natl:"+5000",f4:"+1500",s16:"+300"},USC:{natl:"+6000",f4:"+2000",s16:"+400"},
+YALE:{natl:"+20000",f4:"+6000",s16:"+1500"},TEX:{natl:"+5000",f4:"+1500",s16:"+300"},
+TXAM:{natl:"+5000",f4:"+1500",s16:"+300"},MIZZ:{natl:"+6000",f4:"+2000",s16:"+400"},
+SMU:{natl:"+6000",f4:"+2000",s16:"+400"},VT:{natl:"+6000",f4:"+2000",s16:"+400"},
+UCF:{natl:"+6000",f4:"+2000",s16:"+400"},WVU:{natl:"+8000",f4:"+2500",s16:"+500"},
+TCU:{natl:"+8000",f4:"+2500",s16:"+500"},OKST:{natl:"+10000",f4:"+3500",s16:"+700"},
+SCU:{natl:"+12000",f4:"+4000",s16:"+800"},VCU:{natl:"+15000",f4:"+5000",s16:"+1000"},
+GMU:{natl:"+15000",f4:"+5000",s16:"+1000"},UNM:{natl:"+10000",f4:"+3500",s16:"+700"},
+UNCW:{natl:"+20000",f4:"+6000",s16:"+1500"}
+};
+
+var MOM={
+ARIZ:{l5:"4-1",t:"hot",nt:"Lost first game at Kansas, bounced back strong"},
+MICH:{l5:"5-0",t:"hot",nt:"Dominant stretch, blowout wins"},
+DUKE:{l5:"3-2",t:"neutral",nt:"Buzzer-beater loss at UNC, tight loss to TTU"},
+HOU:{l5:"5-0",t:"hot",nt:"11-game win streak since Tennessee loss"},
+CONN:{l5:"4-1",t:"hot",nt:"2 of last 3 national titles, rolling in Big East"},
+FLA:{l5:"4-1",t:"hot",nt:"Defending champs, leading SEC"},
+ISU:{l5:"4-1",t:"hot",nt:"Strong Big 12 play, consistent"},
+PUR:{l5:"3-2",t:"neutral",nt:"Some turbulence after hot start"},
+KU:{l5:"4-1",t:"hot",nt:"Peterson healthy = title contender"},
+NEB:{l5:"4-1",t:"hot",nt:"Best season in decades"},
+SJU:{l5:"5-0",t:"hot",nt:"10-game winning streak, longest in power conf"},
+ILL:{l5:"4-1",t:"hot",nt:"Top of Big Ten standings"},
+LOU:{l5:"2-3",t:"cold",nt:"Lost 3 of 5, Mikel Brown Jr. injured"},
+VAN:{l5:"3-2",t:"neutral",nt:"Most Quad 1 wins in SEC, inconsistent"},
+USC:{l5:"4-1",t:"hot",nt:"Won 3 straight, Arenas hitting stride"},
+TEX:{l5:"4-1",t:"hot",nt:"Won 4 of 5, Dailyn Swain emerging"},
+MOH:{l5:"5-0",t:"hot",nt:"UNDEFEATED 25-0, best story in CBB"},
+UCLA:{l5:"4-1",t:"hot",nt:"Won 5 of last 6 after mid-season swoon"},
+MIA:{l5:"4-1",t:"hot",nt:"Won 4 of 5, massive win over UNC"}
+};
+
+var S={tab:"dashboard",mt:"natl",q:"",cf:"all",sc:"rating",sd:"desc",W:{winPct:.30,confStrength:.25,confRecord:.25,momentum:.10,quadWins:.10},co:{}};
+
+function po(s){if(!s)return null;s=s.trim();var n=parseInt(s.replace("+",""));if(isNaN(n))return null;return s.charAt(0)==="-"?Math.abs(n)/(Math.abs(n)+100):100/(n+100);}
+function i2a(p){if(p>=.5)return"-"+Math.round(p/(1-p)*100);return"+"+Math.round((1-p)/p*100);}
+function pcr(cr){var p=cr.split("-");return parseInt(p[0])/(parseInt(p[0])+parseInt(p[1]));}
+function ec(e){if(e===null)return"#555";if(e>5)return"#00ff87";if(e>2)return"#7dffb3";if(e>0)return"#b8e6c9";if(e>-2)return"#e6b8b8";if(e>-5)return"#ff7d7d";return"#ff4444";}
+function ti(t){return t==="hot"?"\u25B2":t==="cold"?"\u25BC":"\u25CF";}
+function tc(t){return t==="hot"?"#00ff87":t==="cold"?"#ff4444":"#888";}
+
+// Safe DOM helper - NEVER uses innerHTML+=
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function styl(e,s){Object.assign(e.style,s);return e;}
+
+function calc(){
+  var W=S.W;
+  var rated=T.map(function(t){
+    var cs=CS[t.c]||.5,crp=pcr(t.cr),m=MOM[t.a],ms=m?(m.t==="hot"?.9:m.t==="cold"?.4:.65):.65;
+    var qb=(t.wp>=.85&&cs>=.9)?.9:(t.wp>=.75&&cs>=.85)?.75:.5;
+    return{n:t.n,a:t.a,w:t.w,l:t.l,wp:t.wp,c:t.c,cr:t.cr,rating:(W.winPct*t.wp+W.confStrength*cs+W.confRecord*crp+W.momentum*ms+W.quadWins*qb)*100,mom:m||{l5:"N/A",t:"neutral",nt:""}};
+  });
+  var te=0;rated.forEach(function(t){te+=Math.exp((t.rating-70)*.18);});
+  return rated.map(function(t){
+    var cp=Math.exp((t.rating-70)*.18)/te,f4=Math.min(.95,cp*4.2),s16=Math.min(.98,cp*8.5);
+    var pr={natl:cp,f4:f4,s16:s16};
+    var co=S.co[t.a]||{},df=DO[t.a]||{};
+    var mo={natl:co.natl||df.natl||null,f4:co.f4||df.f4||null,s16:co.s16||df.s16||null};
+    var mk=mo[S.mt],mi=mk?po(mk):null,md=pr[S.mt];
+    var edge=mi!==null?Math.round((md-mi)*1000)/10:null;
+    return{n:t.n,a:t.a,w:t.w,l:t.l,wp:t.wp,c:t.c,cr:t.cr,rating:t.rating,mom:t.mom,pr:pr,mo:mo,edge:edge,fair:i2a(md)};
+  }).sort(function(a,b){return b.rating-a.rating;});
+}
+
+function R(){
+  var teams=calc();
+  var root=document.getElementById("app");
+  root.innerHTML=""; // clean slate each render
+
+  var ml={natl:"National Champion",f4:"Final Four",s16:"Sweet 16"};
+
+  // ── HEADER ──
+  var hdr=el("div","hdr");
+  var logo=el("div","logo");
+  var li=el("div","logo-i","M\u00B2");
+  var ltWrap=el("div");
+  var lt=el("div","logo-t","MARCH MADNESS MISPRICING MODEL");
+  var ls=el("div","logo-s","POWER RATINGS \u00D7 MARKET ODDS \u00D7 MOMENTUM");
+  ltWrap.appendChild(lt);ltWrap.appendChild(ls);
+  logo.appendChild(li);logo.appendChild(ltWrap);hdr.appendChild(logo);
+
+  var tabs=el("div","tabs");
+  ["dashboard","mispricings","momentum","settings"].forEach(function(t){
+    var b=el("button","tab"+(S.tab===t?" on":""),t==="dashboard"?"Rankings":t==="mispricings"?"Edge Scanner":t==="momentum"?"Momentum":"Weights");
+    b.addEventListener("click",function(){S.tab=t;R();});
+    tabs.appendChild(b);
+  });
+  hdr.appendChild(tabs);root.appendChild(hdr);
+
+  // ── MARKET BAR ──
+  var mb=el("div","mbar");
+  var lbl=el("span","","\u00A0Market:");styl(lbl,{fontSize:"9px",color:"#555",letterSpacing:"1.5px",textTransform:"uppercase"});
+  mb.appendChild(lbl);
+  ["natl","f4","s16"].forEach(function(k){
+    var b=el("button","mbtn"+(S.mt===k?" on":""),ml[k]);
+    b.addEventListener("click",function(){S.mt=k;R();});
+    mb.appendChild(b);
+  });
+  var sp=el("div");styl(sp,{flex:"1"});mb.appendChild(sp);
+  var ts=el("span","","\u25CF Updated: "+TS);styl(ts,{fontSize:"9px",color:"#ffaa00",background:"rgba(255,170,0,0.12)",padding:"3px 8px",borderRadius:"4px"});
+  mb.appendChild(ts);root.appendChild(mb);
+
+  var ct=el("div","ct");root.appendChild(ct);
+
+  // ═══ DASHBOARD ═══
+  if(S.tab==="dashboard"){
+    var fl=teams.slice();
+    if(S.q){var qq=S.q.toLowerCase();fl=fl.filter(function(t){return t.n.toLowerCase().indexOf(qq)>-1||t.a.toLowerCase().indexOf(qq)>-1;});}
+    if(S.cf!=="all")fl=fl.filter(function(t){return t.c===S.cf;});
+    var m=S.sd==="desc"?-1:1;
+    fl.sort(function(a,b){
+      if(S.sc==="name")return m*a.n.localeCompare(b.n);
+      if(S.sc==="rating")return m*(a.rating-b.rating);
+      if(S.sc==="edge")return m*((a.edge===null?-999:a.edge)-(b.edge===null?-999:b.edge));
+      if(S.sc==="record")return m*(a.wp-b.wp);
+      if(S.sc==="conf")return m*a.c.localeCompare(b.c);return 0;
+    });
+
+    // Filter bar
+    var fb=el("div","fbar");
+    var si=document.createElement("input");si.type="text";si.placeholder="Search teams...";si.value=S.q;
+    si.addEventListener("input",function(e){S.q=e.target.value;R();});fb.appendChild(si);
+    var csel=document.createElement("select");
+    var oAll=document.createElement("option");oAll.value="all";oAll.textContent="All Conferences";csel.appendChild(oAll);
+    var confs=[];T.forEach(function(t){if(confs.indexOf(t.c)===-1)confs.push(t.c);});
+    confs.sort().forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;csel.appendChild(o);});
+    csel.value=S.cf;csel.addEventListener("change",function(e){S.cf=e.target.value;R();});fb.appendChild(csel);
+    var sp2=el("div");styl(sp2,{flex:"1"});fb.appendChild(sp2);
+    var cnt=el("span","",fl.length+" teams \u2022 Click headers to sort \u2022 Type in MKT ODDS to override");
+    styl(cnt,{fontSize:"9px",color:"#555"});fb.appendChild(cnt);
+    ct.appendChild(fb);
+
+    // Table
+    var tw=el("div","tw");
+    var tbl=document.createElement("table");
+    var thead=document.createElement("thead");
+    var hr=document.createElement("tr");
+    var cols=[{k:"rank",l:"#",s:0},{k:"name",l:"TEAM",s:1,left:1},{k:"record",l:"REC",s:1},{k:"conf",l:"CONF",s:1},{k:"rating",l:"PWR",s:1},{k:"mom",l:"MOM",s:0},{k:"fair",l:"FAIR ODDS",s:0},{k:"mkt",l:"MKT ODDS",s:0},{k:"edge",l:"EDGE %",s:1}];
+    cols.forEach(function(c){
+      var th=document.createElement("th");
+      th.className=(c.left?"l ":"")+(c.s?"s ":"")+(S.sc===c.k?"a":"");
+      var arr=S.sc===c.k?(S.sd==="desc"?" \u2193":" \u2191"):"";
+      th.textContent=c.l+arr;
+      if(c.s){(function(key){
+        th.addEventListener("click",function(){
+          if(S.sc===key)S.sd=S.sd==="desc"?"asc":"desc";else{S.sc=key;S.sd="desc";}R();
+        });
+      })(c.k);}
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);tbl.appendChild(thead);
+
+    var tbody=document.createElement("tbody");
+    fl.forEach(function(t){
+      var gr=0;for(var i=0;i<teams.length;i++){if(teams[i].a===t.a){gr=i+1;break;}}
+      var tr=document.createElement("tr");
+      var rc=t.wp>=.85?"#00ff87":t.wp>=.7?"#7dffb3":"#888";
+      var pc=t.rating>=85?"#00ff87":t.rating>=78?"#7dffb3":"#aaa";
+
+      // Rank
+      var td0=el("td","",String(gr));styl(td0,{color:"#555",fontWeight:"500"});tr.appendChild(td0);
+      // Team
+      var td1=el("td","l");var sa=el("span","",t.a);styl(sa,{color:"#00ff87",marginRight:"5px",fontSize:"9px"});
+      var sn=el("span","",t.n);styl(sn,{fontWeight:"600",color:"#fff"});td1.appendChild(sa);td1.appendChild(sn);tr.appendChild(td1);
+      // Record
+      var td2=el("td");var sr=el("span","",t.w+"-"+t.l);styl(sr,{color:rc});td2.appendChild(sr);tr.appendChild(td2);
+      // Conf
+      var td3=el("td");var sc1=el("span","",(CSH[t.c]||t.c));styl(sc1,{color:"#888",fontSize:"10px"});
+      var sc2=el("span","","("+t.cr+")");styl(sc2,{color:"#555",marginLeft:"4px",fontSize:"9px"});td3.appendChild(sc1);td3.appendChild(sc2);tr.appendChild(td3);
+      // PWR
+      var td4=el("td");var sp=el("span","",t.rating.toFixed(1));styl(sp,{color:pc,fontWeight:"700"});td4.appendChild(sp);tr.appendChild(td4);
+      // Mom
+      var td5=el("td");var sm=el("span","",ti(t.mom.t));styl(sm,{color:tc(t.mom.t),fontWeight:"700",fontSize:"12px"});td5.appendChild(sm);tr.appendChild(td5);
+      // Fair
+      var td6=el("td","",t.fair);styl(td6,{fontWeight:"500",color:"#aaa"});tr.appendChild(td6);
+      // Market odds input
+      var td7=el("td");
+      var inp=document.createElement("input");inp.className="oi";inp.type="text";
+      var custMkt=(S.co[t.a]||{})[S.mt]||"";
+      var defMkt=(DO[t.a]||{})[S.mt]||"";
+      inp.value=custMkt;inp.placeholder=defMkt||"e.g. +500";
+      inp.addEventListener("focus",function(){this.select();});
+      (function(abbr){inp.addEventListener("change",function(e){
+        var v=e.target.value.trim();
+        if(!S.co[abbr])S.co[abbr]={};
+        if(v)S.co[abbr][S.mt]=v;else{delete S.co[abbr][S.mt];if(Object.keys(S.co[abbr]).length===0)delete S.co[abbr];}
+        R();
+      });})(t.a);
+      td7.appendChild(inp);tr.appendChild(td7);
+      // Edge
+      var td8=el("td");var se=el("span","",(t.edge!==null?(t.edge>0?"+":"")+t.edge+"%":"\u2014"));
+      styl(se,{fontWeight:"700",fontSize:"11px",color:ec(t.edge)});td8.appendChild(se);tr.appendChild(td8);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);tw.appendChild(tbl);ct.appendChild(tw);
+  }
+
+  // ═══ MISPRICINGS ═══
+  else if(S.tab==="mispricings"){
+    var tit=el("div","stit","Edge Scanner \u2014 "+ml[S.mt]);ct.appendChild(tit);
+    var sub=el("div","ssub","Positive edge = model says undervalued. Negative = overvalued. Override odds in Rankings tab.");ct.appendChild(sub);
+    var we=teams.filter(function(t){return t.edge!==null;});
+    var un=we.filter(function(t){return t.edge>0;}).sort(function(a,b){return b.edge-a.edge;}).slice(0,10);
+    var ov=we.filter(function(t){return t.edge<0;}).sort(function(a,b){return a.edge-b.edge;}).slice(0,10);
+
+    function makeCards(list,clr){
+      var g=el("div","cg");
+      list.forEach(function(t,i){
+        var c=el("div","cd "+(clr==="g"?"cd-g":"cd-r"));
+        var cv=clr==="g"?"#00ff87":"#ff4444";
+        var sign=clr==="g"&&t.edge>0?"+":"";
+        var left=el("div");
+        var row1=el("div");
+        var rk=el("span","","#"+(i+1));styl(rk,{color:cv,fontWeight:"700",marginRight:"5px"});
+        var nm=el("span","",t.a+" \u2014 "+t.n);styl(nm,{fontWeight:"700",fontSize:"12px",color:"#fff"});
+        row1.appendChild(rk);row1.appendChild(nm);left.appendChild(row1);
+        var meta=el("div","",t.w+"-"+t.l+" \u2022 PWR "+t.rating.toFixed(1)+" \u2022 "+t.mom.t.toUpperCase()+(t.mom.nt?" \u2022 "+t.mom.nt:""));
+        styl(meta,{fontSize:"9px",color:"#888",marginTop:"2px"});left.appendChild(meta);
+        var right=el("div");styl(right,{textAlign:"right"});
+        var ev=el("div","",sign+t.edge+"%");styl(ev,{fontSize:"16px",fontWeight:"800",color:cv});
+        var on=el("div","","Fair: "+t.fair+" / Mkt: "+(t.mo[S.mt]||"\u2014"));styl(on,{fontSize:"8px",color:"#888"});
+        right.appendChild(ev);right.appendChild(on);
+        c.appendChild(left);c.appendChild(right);g.appendChild(c);
+      });
+      return g;
+    }
+
+    var l1=el("div","","\u25B2 Top Undervalued (Best Bets)");styl(l1,{fontSize:"10px",color:"#00ff87",letterSpacing:"2px",fontWeight:"600",margin:"16px 0 8px",textTransform:"uppercase"});
+    ct.appendChild(l1);ct.appendChild(makeCards(un,"g"));
+    var l2=el("div","","\u25BC Top Overvalued (Fades)");styl(l2,{fontSize:"10px",color:"#ff4444",letterSpacing:"2px",fontWeight:"600",margin:"24px 0 8px",textTransform:"uppercase"});
+    ct.appendChild(l2);ct.appendChild(makeCards(ov,"r"));
+  }
+
+  // ═══ MOMENTUM ═══
+  else if(S.tab==="momentum"){
+    ct.appendChild(el("div","stit","Momentum Tracker"));
+    ct.appendChild(el("div","ssub","Teams trending up or down heading into March. Based on last 5 games and recent performance signals."));
+    var hot=teams.filter(function(t){return t.mom.t==="hot";}).sort(function(a,b){return b.rating-a.rating;});
+    var cold=teams.filter(function(t){return t.mom.t==="cold";}).sort(function(a,b){return b.rating-a.rating;});
+    var watch=teams.filter(function(t){return t.mom.t==="neutral"&&MOM[t.a];}).sort(function(a,b){return b.rating-a.rating;});
+
+    function momCards(list,clr){
+      var w=el("div");
+      var bg=clr==="g"?"rgba(0,255,135,0.03)":clr==="r"?"rgba(255,68,68,0.03)":"rgba(255,170,0,0.03)";
+      var bd=clr==="g"?"rgba(0,255,135,0.08)":clr==="r"?"rgba(255,68,68,0.08)":"rgba(255,170,0,0.08)";
+      var cv=clr==="g"?"#00ff87":clr==="r"?"#ff4444":"#ffaa00";
+      list.forEach(function(t){
+        var d=el("div","mc");styl(d,{background:bg,border:"1px solid "+bd});
+        var row=el("div");styl(row,{display:"flex",justifyContent:"space-between",alignItems:"center"});
+        var left=el("div");
+        var ab=el("span","",t.a);styl(ab,{color:cv,fontWeight:"700",marginRight:"6px"});
+        var rec=el("span","",t.w+"-"+t.l);styl(rec,{color:"#fff",fontWeight:"600",fontSize:"12px"});
+        var l5=el("span","","Last 5: "+t.mom.l5);styl(l5,{color:"#555",marginLeft:"8px",fontSize:"10px"});
+        left.appendChild(ab);left.appendChild(rec);left.appendChild(l5);
+        var right=el("div","","PWR "+t.rating.toFixed(1));styl(right,{fontSize:"12px",fontWeight:"700",color:cv});
+        row.appendChild(left);row.appendChild(right);d.appendChild(row);
+        var note=el("div","",t.mom.nt);styl(note,{fontSize:"9px",color:"#888",marginTop:"3px"});d.appendChild(note);
+        w.appendChild(d);
+      });
+      return w;
+    }
+
+    var mg=el("div","mg");
+    var col1=el("div");
+    var h1=el("div","","\u25B2 Surging ("+hot.length+" teams)");styl(h1,{fontSize:"10px",color:"#00ff87",letterSpacing:"2px",fontWeight:"600",marginBottom:"8px",textTransform:"uppercase"});
+    col1.appendChild(h1);col1.appendChild(momCards(hot,"g"));mg.appendChild(col1);
+
+    var col2=el("div");
+    var h2=el("div","","\u25BC Fading ("+cold.length+" teams)");styl(h2,{fontSize:"10px",color:"#ff4444",letterSpacing:"2px",fontWeight:"600",marginBottom:"8px",textTransform:"uppercase"});
+    col2.appendChild(h2);col2.appendChild(momCards(cold,"r"));
+    if(cold.length===0){var emp=el("div","","Only Louisville currently flagged as fading");styl(emp,{color:"#555",fontSize:"10px",padding:"16px",textAlign:"center"});col2.appendChild(emp);}
+    var wSec=el("div");styl(wSec,{marginTop:"20px"});
+    var h3=el("div","","\u25CF Watch List");styl(h3,{fontSize:"10px",color:"#ffaa00",letterSpacing:"2px",fontWeight:"600",marginBottom:"8px",textTransform:"uppercase"});
+    wSec.appendChild(h3);wSec.appendChild(momCards(watch,"y"));col2.appendChild(wSec);
+    mg.appendChild(col2);ct.appendChild(mg);
+  }
+
+  // ═══ SETTINGS ═══
+  else if(S.tab==="settings"){
+    ct.appendChild(el("div","stit","Model Weights"));
+    ct.appendChild(el("div","ssub","Adjust factor weights to tune the model. Weights auto-normalize to 100%."));
+    var ws=el("div");
+    var factors=[{k:"winPct",l:"Win Percentage",d:"Overall W-L record strength"},{k:"confStrength",l:"Conference Strength",d:"Quality of opposition (B1G/B12/ACC top)"},{k:"confRecord",l:"Conference Record",d:"Performance within conference play"},{k:"momentum",l:"Momentum",d:"Recent form and trending direction"},{k:"quadWins",l:"Quality Wins Bonus",d:"Premium for ranked/Quad 1 wins"}];
+
+    factors.forEach(function(f){
+      var g=el("div","wg");
+      var wh=el("div","wh");
+      var left=el("div");
+      var lab=el("span","",f.l);styl(lab,{color:"#fff",fontWeight:"600",fontSize:"11px"});
+      var desc=el("span","",f.d);styl(desc,{color:"#555",fontSize:"9px",marginLeft:"8px"});
+      left.appendChild(lab);left.appendChild(desc);
+      var val=el("span","",(S.W[f.k]*100).toFixed(0)+"%");styl(val,{color:"#00ff87",fontWeight:"700",fontSize:"13px"});
+      wh.appendChild(left);wh.appendChild(val);g.appendChild(wh);
+      var sl=document.createElement("input");sl.type="range";sl.min="0";sl.max="50";sl.value=Math.round(S.W[f.k]*100);
+      (function(key){sl.addEventListener("input",function(e){
+        var nv=parseInt(e.target.value)/100;
+        var others=Object.keys(S.W).filter(function(k){return k!==key;});
+        var osum=0;others.forEach(function(k){osum+=S.W[k];});
+        if(osum===0)return;
+        var scale=(1-nv)/osum;
+        S.W[key]=nv;
+        others.forEach(function(k){S.W[k]*=scale;});
+        R();
+      });})(f.k);
+      g.appendChild(sl);ws.appendChild(g);
+    });
+
+    var sum=0;Object.keys(S.W).forEach(function(k){sum+=S.W[k];});
+    var sb=el("div","sb");
+    var sbl=el("div","","WEIGHT SUM CHECK");styl(sbl,{fontSize:"9px",color:"#555",letterSpacing:"1.5px",marginBottom:"4px"});
+    var sbv=el("div","",(sum*100).toFixed(1)+"%");styl(sbv,{fontSize:"16px",fontWeight:"800",color:Math.abs(sum-1)<.01?"#00ff87":"#ff4444"});
+    sb.appendChild(sbl);sb.appendChild(sbv);ws.appendChild(sb);
+
+    var rb=el("button","rb","Reset to Default");
+    rb.addEventListener("click",function(){S.W={winPct:.30,confStrength:.25,confRecord:.25,momentum:.10,quadWins:.10};R();});
+    ws.appendChild(rb);
+    var rb2=el("button","rb","Clear Custom Odds");styl(rb2,{marginLeft:"8px"});
+    rb2.addEventListener("click",function(){S.co={};R();});
+    ws.appendChild(rb2);
+    ct.appendChild(ws);
+  }
+
+  // ── FOOTER (appended safely) ──
+  var ft=el("div","ft","Model for informational/entertainment purposes only. Not financial advice. Odds: FanDuel, DraftKings, BetMGM, Kalshi ("+TS+"). Override market odds in Rankings tab.");
+  root.appendChild(ft);
+}
+
+R();
+})();
+</script>
+</body>
+</html>
